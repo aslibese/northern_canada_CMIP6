@@ -1,0 +1,163 @@
+CMIP6:
+  - institution: "INM"
+    model: "INM-CM4-8"
+    member: "r1i1p1f1"
+  - institution: "INM"
+    model: "INM-CM5-0"
+    member: "r1i1p1f1"
+  - institution: "MPI-M"
+    model: "MPI-ESM1-2-LR"
+    member: "r1i1p1f1"
+  - institution: "CCCma"
+    model: "CanESM5"
+    member: "r1i1p1f1"
+  - institution: "CNRM-CERFACS"
+    model: "CNRM-ESM2-1"
+    member: "r1i1p1f2"
+  - institution: "NCC"
+    model: "NorESM2-MM"
+    member: "r1i1p1f1"
+  - institution: "CSIRO-ARCCSS"
+    model: "ACCESS-CM2"
+    member: "r1i1p1f1"
+  - institution: "CSIRO"
+    model: "ACCESS-ESM1-5"
+    member: "r11i1p1f1"
+  - institution: "CMCC"
+    model: "CMCC-ESM2"
+    member: "r1i1p1f1"
+  - institution: "CNRM-CERFACS"
+    model: "CNRM-CM6-1"
+    member: "r1i1p1f2"
+  - institution: "EC-Earth-Consortium"
+    model: "EC-Earth3"
+    member: "r1i1p1f1"
+  - institution: "EC-Earth-Consortium"
+    model: "EC-Earth3-Veg"
+    member: "r1i1p1f1"
+  - institution: "NOAA-GFDL"
+    model: "GFDL-ESM4"
+    member: "r1i1p1f1"
+  - institution: "MIROC"
+    model: "MIROC-ES2L"
+    member: "r1i1p1f2"
+  - institution: "MIROC"
+    model: "MIROC6"
+    member: "r1i1p1f1"
+  - institution: "MRI"
+    model: "MRI-ESM2-0"
+    member: "r1i1p1f1"
+  - institution: "AS-RCEC"
+    model: "TaiESM1"
+    member: "r1i1p1f1"
+  - institution: "IPSL"
+    model: "IPSL-CM6A-LR"
+    member: "r1i1p1f1"
+  - institution: "NCAR"
+    model: "CESM2-WACCM"
+    member: "r1i1p1f1"
+  - institution: "NCAR"
+    model: "CESM2"
+    member: "r4i1p1f1"
+  - institution: "CNRM-CERFACS"
+    model: "CNRM-CM6-1-HR"
+    member: "r1i1p1f2"
+  - institution: "EC-Earth-Consortium"
+    model: "EC-Earth3-AerChem"
+    member: "r1i1p1f1"
+  - institution: "NASA-GISS"
+    model: "GISS-E2-1-H"
+    member: "r1i1p1f2"
+  - institution: "NCC"
+    model: "NorESM2-LM"
+    member: "r1i1p1f1"
+  - institution: "DKRZ"
+    model: "MPI-ESM1-2-HR"
+    member: "r1i1p1f1"
+  - institution: "IPSL"
+    model: "IPSL-CM5A2-INCA"
+    member: "r1i1p1f1"
+  - institution: "CCCma"
+    model: "CanESM5-CanOE"
+    member: "r1i1p2f1"
+  - institution: "CAS"
+    model: "FGOALS-f3-L"
+    member: "r1i1p1f1"
+  - institution: "CAS"
+    model: "FGOALS-g3"
+    member: "r1i1p1f1"
+  - institution: "CMCC"
+    model: "CMCC-CM2-SR5"
+    member: "r1i1p1f1"
+  - institution: "CAMS"
+    model: "CAMS-CSM1-0"
+    member: "r1i1p1f1"
+  - institution: "MOHC"
+    model: "UKESM1-0-LL"
+    member: "r1i1p1f2"
+
+analysis:
+  ref_start: "1991"
+  ref_end: "2020"
+  fut_start: "2071"
+  fut_end: "2100"
+  correlation:
+    primary_maxlag: 6               # main search window (months)
+    extended_maxlag: 12             # used only if best lag sits on ±PRIMARY_MAXLAG
+    auto_extend_if_boundary: true
+    detrend: true
+    p_threshold: 0.05
+  performance:
+    variable: "siconc"              # variable to evaluate model performance on
+    warming_level: 0.88             # Global warming level from pre-industrial (1850-1900) to 1991-2020 based on observations 
+    window: 30                      # warming window
+    p1: 66                          # percentile for the upper bound of the likely range (%66 interval)
+    p2: 90                          # percentile for the upper bound of the very likely range (90% interval)
+  filtering:
+    tcr_range: [1.4, 2.2]           # TCR likely range from IPCC AR6 (1.4-2.2°C)
+    alpha: 2                        # factor to multiply the ensemble mean with
+    metrics: ["Mean E′N", "siconc-66", "siconc-90"] 
+    floor_quantile: 0.25            # minimum floor defined as the lower quartile of the basin-specific 66th/90th-percentile thresholds
+
+regions:
+  basins:
+    - "Central Arctic Ocean"
+    - "Beaufort Sea"
+    - "Canadian Arctic Archipelago"
+    - "Baffin Bay"
+    - "Davis Strait"
+    - "Labrador Sea"
+    - "Hudson Bay System"
+  land_regions:
+    - "Inuvialuit"
+    - "Nunavut"
+    - "Nunavik-Nunatsiavut"
+
+paths:
+  model_files_glob: "data/output/reg_mean/cmip6_*.nc"
+  ref_files:
+    ERA5: "data/output/reg_mean/era5_regmean.nc"
+    NSIDC: "data/output/reg_mean/nsidc_regmean.nc"
+  output_dir: "data/output"
+  fig_dir: "figures"
+  tas_src: "xscen/src/xscen/data/IPCC_annual_global_tas.nc"  # for calculating global warming levels
+  tcr_file: "data/tcr/hausfather_tcr.csv"
+
+plotting:
+  colour_map:
+    "Central Arctic Ocean": "midnightblue"
+    "Beaufort Sea": "royalblue"
+    "Canadian Arctic Archipelago": "deepskyblue"
+    "Baffin Bay": "turquoise"
+    "Davis Strait": "cadetblue"
+    "Labrador Sea": "slateblue"
+    "Hudson Bay System": "steelblue"
+  filter_clr_map:
+    "Unfiltered": "darkgoldenrod"
+    "Performance filtered": "teal"
+    "TCR-likely": "slateblue"
+    "Perf. filtered + TCR-likely": "deepskyblue"
+  impact:
+    box_range: [17, 83]             # percentiles for likely range (66% interval)
+    whisker_range: [5, 95]          # percentiles for very likely range (90% interval)
+
