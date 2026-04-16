@@ -1,0 +1,30 @@
+# A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada
+This repository contains the Jupyter notebooks used to compute the metrics and generate the figures presented in Bese et al. (2026) manuscript "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada".
+
+The workflow is configured through `data/config.yml`. The data/ directory also includes:
+- Shapefiles for basin and land region definitions
+- Transient Climate Response (TCR) values for CMIP6 models (from the Supplementary Information of Hausfather et al., 2022)
+
+Instructions to reproduce the analysis are provided below. Data can be made available upon request.
+
+## 1. Postprocess CMIP6 and reference datasets
+Postprocessing consists of:
+- Regridding monthly CMIP6 and reference datasets to a common 0.5° horizontal resolution
+- Applying a land–sea mask derived from the GLORYS12 dataset
+- Computing spatial averages over predefined basins and land regions
+
+The resulting output is a NetCDF file for each model and reference product, with:
+- Dimensions: (region, time)
+- Variables: siconc, tas_land, tas_ocean
+
+## 2. Multi-model lagged correlation analysis to quantify basin-land coupling
+Run `code/correlation.ipynb`
+
+## 3. Model performance metrics
+Run `code/performance.ipynb`
+
+## 4. Performance-based filtering
+Run `code/filtering.ipynb`
+
+## 5. Evaluation of the performance-filtered subsets
+Run `code/future_warming.ipynb`
