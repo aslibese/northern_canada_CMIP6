@@ -451,7 +451,7 @@ def plot_taylor_diagram(
         )
         plt.legend(loc="center left", bbox_to_anchor=(1.17, 0.5), fontsize=10) 
 
-        save_path = Path(save_dir).joinpath(ref_name, f"{region.replace(" ", "")}_{var}_taylor_{ref_name}.png")
+        save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{region.replace(" ", "")}_{var}_taylor_{ref_name.replace("/", "-")}.png")
         save_path.parent.mkdir(parents=True, exist_ok=True)
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.close()
@@ -551,7 +551,7 @@ def plot_annual_cycle_multipanel(
     # leave room on the right for the legend
     fig.subplots_adjust(left=0.05, right=0.86, wspace=0.28, hspace=0.50)
 
-    save_path = Path(save_dir).joinpath(ref_name, f"{var}_annualcycle_multipanel_{ref_name}.png")
+    save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{var}_annualcycle_multipanel_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -777,7 +777,7 @@ def plot_taylor_multipanel(
 
     fig.subplots_adjust(left=0.06, right=0.90, top=0.96, bottom=0.06)
 
-    save_path = Path(save_dir).joinpath(ref_name, f"{var}_taylor_multipanel_{ref_name}.png")
+    save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{var}_taylor_multipanel_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=300, bbox_inches="tight", pad_inches=0.10)
     plt.close(fig)
@@ -872,7 +872,7 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
 
     fig.tight_layout(rect=[0, 0.03, 0.80, 1.0])
 
-    save_path = Path(save_dir).joinpath(ref_name, f"rmse_total_distributions_{ref_name}.png")
+    save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"rmse_total_distributions_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=300, bbox_inches="tight", pad_inches=0.10)
     plt.close(fig)
@@ -1711,7 +1711,7 @@ def build_model_tables(
             if col != "GCM":
                 out_organized[col] = out_organized[col].round(2)
 
-        out_csv = save_dir.joinpath(ref_name, f"model_table_{land.replace(' ', '_')}_{ref_name}.csv")
+        out_csv = save_dir.joinpath(ref_name.replace("/", "-"), f"model_table_{land.replace(' ', '_')}_{ref_name.replace("/", "-")}.csv")
         out_organized.to_csv(out_csv, index=False)
         print(f"Wrote {out_csv} ({len(out_organized)} models)")
 
@@ -1719,7 +1719,7 @@ def build_model_tables(
         all_tables.append(out_organized)
 
     allout = pd.concat(all_tables, ignore_index=True)
-    out_all = save_dir.joinpath(ref_name, f"model_tables_all_lands_{ref_name}.csv")
+    out_all = save_dir.joinpath(ref_name.replace("/", "-"), f"model_tables_all_lands_{ref_name.replace("/", "-")}.csv")
     out_all.parent.mkdir(parents=True, exist_ok=True)
     allout.to_csv(out_all, index=False)
     print(f"Wrote {out_all}")
@@ -1905,7 +1905,7 @@ def plot_weighted_rmse(
                 rotation=90, labelpad=12, fontsize=12.5
             )
 
-    out_path = save_dir.joinpath(ref_name, f"filtering_{ref_name}.png")
+    out_path = save_dir.joinpath(ref_name.replace("/", "-"), f"filtering_{ref_name.replace("/", "-")}.png")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(out_path, dpi=300, bbox_inches="tight")
     print(f"Saved {out_path}")
@@ -2144,7 +2144,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
         plt.tight_layout()
         plt.subplots_adjust(wspace=0.14, bottom=0.10)
 
-    save_path = save_dir.joinpath(ref_name, f"{temp_group}_future_warming_{ref_name}.png")
+    save_path = save_dir.joinpath(ref_name.replace("/", "-"), f"{temp_group}_future_warming_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(save_path, dpi=300)
     print(f"\nBoxplot saved to {save_path}")

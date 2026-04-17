@@ -137,7 +137,7 @@ paths:
   model_files_glob: "data/output/reg_mean/cmip6_*.nc"
   ref_files:
     ERA5: "data/output/reg_mean/era5_regmean.nc"
-    NSIDC: "data/output/reg_mean/nsidc_regmean.nc"
+    NOAA/NSIDC: "data/output/reg_mean/nsidc_regmean.nc"
   output_dir: "data/output"
   fig_dir: "figures"
   tas_src: "xscen/src/xscen/data/IPCC_annual_global_tas.nc"  # for calculating global warming levels
