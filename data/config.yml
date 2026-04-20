@@ -101,6 +101,12 @@ analysis:
   ref_end: "2020"
   fut_start: "2071"
   fut_end: "2100"
+  methods:
+    fixed: {}
+    gwl:
+      warming_level: 0.88           # Global warming level from pre-industrial (1850-1900) to 1991-2020 based on observations 
+      window: 30                    # warming window
+      tas_src: "xscen/src/xscen/data/IPCC_annual_global_tas.nc"  # for calculating global warming levels
   correlation:
     primary_maxlag: 6               # main search window (months)
     extended_maxlag: 12             # used only if best lag sits on ±PRIMARY_MAXLAG
@@ -109,8 +115,6 @@ analysis:
     p_threshold: 0.05
   performance:
     variable: "siconc"              # variable to evaluate model performance on
-    warming_level: 0.88             # Global warming level from pre-industrial (1850-1900) to 1991-2020 based on observations 
-    window: 30                      # warming window
     p1: 66                          # percentile for the upper bound of the likely range (%66 interval)
     p2: 90                          # percentile for the upper bound of the very likely range (90% interval)
   filtering:
@@ -138,9 +142,8 @@ paths:
   ref_files:
     ERA5: "data/output/reg_mean/era5_regmean.nc"
     NOAA/NSIDC: "data/output/reg_mean/nsidc_regmean.nc"
-  output_dir: "data/output"
+  out_dir: "data/output"
   fig_dir: "figures"
-  tas_src: "xscen/src/xscen/data/IPCC_annual_global_tas.nc"  # for calculating global warming levels
   tcr_file: "data/tcr/hausfather_tcr.csv"
 
 plotting:

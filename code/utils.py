@@ -1296,8 +1296,8 @@ def convert_to_df(da, name):
 
 
 # CORRELATION FIGURES
-def _load_summary(out_csv):
-    df = pd.read_csv(out_csv)
+def _load_summary(csv):
+    df = pd.read_csv(csv)
     df["land"] = df["land"].astype(str)
     df["basin"] = df["basin"].astype(str)
     return df
@@ -1312,12 +1312,12 @@ def _order_basins(df_for_land, basins):
     return order
 
 
-def plot_rstar_ci_grouped(out_csv, basins, land_regions, savedir):
+def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
     """
     One-row multi-panel plot of r* with 95% CI by basin,
     one column per land region, annotated with lag*.
     """
-    df = _load_summary(out_csv)
+    df = _load_summary(csv)
 
     lands = [l for l in land_regions if l in df["land"].unique()]
     n_lands = len(lands)
@@ -1392,7 +1392,7 @@ def plot_rstar_ci_grouped(out_csv, basins, land_regions, savedir):
         wspace=0.15  # smaller = less space between subplots
     )
 
-    path = Path(f"{savedir}/rstar_ci_by_land.png")
+    path = Path(f"{save_dir}/rstar_ci_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(path, dpi=150)
     print(f"Saved {path}")
@@ -1400,13 +1400,13 @@ def plot_rstar_ci_grouped(out_csv, basins, land_regions, savedir):
 
 
 
-def plot_weights_grouped(out_csv, basins, land_regions, clr_map, savedir):
+def plot_weights_grouped(csv, basins, land_regions, clr_map, save_dir):
     """
     Grouped bar plot: for each land region (grouped on x), show bars for each basin.
     X axis: 3 groups (one per land), each with bars for basins.
     Land name above each group, basin names on x-axis below each bar.
     """
-    df = _load_summary(out_csv)
+    df = _load_summary(csv)
     lands = [l for l in land_regions if l in df["land"].unique()]
     basins = [b for b in basins if b in df["basin"].unique()]
     n_lands = len(lands)
@@ -1462,20 +1462,20 @@ def plot_weights_grouped(out_csv, basins, land_regions, clr_map, savedir):
     # reduce extra empty space
     fig.subplots_adjust(left=0.08, right=0.98, bottom=0.28, top=0.88)
 
-    path = Path(f"{savedir}/weights_by_land.png")
+    path = Path(f"{save_dir}/weights_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
     print(f"Saved {path}")
     plt.show()
 
 
-def plot_sigfrac_grouped(out_csv, basins, land_regions, clr_map, savedir):
+def plot_sigfrac_grouped(csv, basins, land_regions, clr_map, save_dir):
     """
     Grouped bar plot: for each land region (grouped on x), show bars for each basin.
     X axis: 3 groups (one per land), each with bars for basins.
     Land name above each group, basin names on x-axis below each bar.
     """
-    df = _load_summary(out_csv)
+    df = _load_summary(csv)
     lands = [l for l in land_regions if l in df["land"].unique()]
     basins = [b for b in basins if b in df["basin"].unique()]
     n_lands = len(lands)
@@ -1537,20 +1537,20 @@ def plot_sigfrac_grouped(out_csv, basins, land_regions, clr_map, savedir):
 
     fig.subplots_adjust(left=0.08, right=0.98, bottom=0.28, top=0.88)
 
-    path = Path(f"{savedir}/sigfrac_by_land.png")
+    path = Path(f"{save_dir}/sigfrac_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
     print(f"Saved {path}")
     plt.show()
 
 
-def plot_r_vs_lag(out_csv, r_by_lag_ds, basin, land, savedir):
+def plot_r_vs_lag(csv, r_by_lag_nc, basin, land, save_dir):
     """ Line plot of combined r vs lag for a given (basin, land) pair, with lag* and r* annotated. """
-    ds = xr.open_dataset(r_by_lag_ds)
+    ds = xr.open_dataset(r_by_lag_nc)
     if "r_combined_by_lag" not in ds:
         raise KeyError("Variable 'r_combined_by_lag' not found in NetCDF.")
     # pull the summary row to get lag_star and r_star for annotation
-    df = _load_summary(out_csv)
+    df = _load_summary(csv)
     row = df[(df["basin"] == basin) & (df["land"] == land)]
     lag_star = None
     r_star = None
@@ -1560,7 +1560,7 @@ def plot_r_vs_lag(out_csv, r_by_lag_ds, basin, land, savedir):
 
     sub = ds["r_combined_by_lag"].sel(basin=basin, land=land)
     if sub.sizes.get("lag", 0) == 0:
-        raise ValueError(f"No curve for ({basin}, {land}) in {r_by_lag_ds}")
+        raise ValueError(f"No curve for ({basin}, {land}) in {r_by_lag_nc}")
 
     lags = sub["lag"].values
     vals = sub.values
@@ -1579,7 +1579,7 @@ def plot_r_vs_lag(out_csv, r_by_lag_ds, basin, land, savedir):
     plt.tight_layout()
 
     safe = f"{basin}_{land}".replace(" ", "_")
-    path = Path(f"{savedir}/{safe}_r_vs_lag.png")
+    path = Path(f"{save_dir}/{safe}_r_vs_lag.png")
     path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(path, dpi=150)
     print(f"Saved {path}")
