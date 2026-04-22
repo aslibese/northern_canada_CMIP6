@@ -548,7 +548,7 @@ def plot_annual_cycle_multipanel(
     # leave room on the right for the legend
     fig.subplots_adjust(left=0.05, right=0.86, wspace=0.28, hspace=0.50)
 
-    save_path = Path(save_dir).joinpath(f"{var}_annualcycle_multipanel_{ref_name.replace("/", "-")}.png")
+    save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{var}_annualcycle_multipanel_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
