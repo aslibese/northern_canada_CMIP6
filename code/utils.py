@@ -1372,6 +1372,7 @@ def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
                 ha="center", va="bottom", fontsize=9.5
             )
             print(f"Land: {land}, Basin: {d['basin'].values[i]}, r*: {y[i]:.2f}, L*: {lag_star}")
+        print("\n")
         ax.grid(axis='y', linestyle=':', color='gray', linewidth=0.7)
         ax.set_ylim(-0.50, 0.05)
         panel = panels[lands.index(land)] if lands.index(land) < len(panels) else ""
@@ -1402,9 +1403,7 @@ def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
 
 def plot_weights_grouped(csv, basins, land_regions, clr_map, save_dir):
     """
-    Grouped bar plot: for each land region (grouped on x), show bars for each basin.
-    X axis: 3 groups (one per land), each with bars for basins.
-    Land name above each group, basin names on x-axis below each bar.
+    Plot weights by land region and basin as a grouped bar chart.
     """
     df = _load_summary(csv)
     lands = [l for l in land_regions if l in df["land"].unique()]
@@ -1469,11 +1468,9 @@ def plot_weights_grouped(csv, basins, land_regions, clr_map, save_dir):
     plt.show()
 
 
-def plot_sigfrac_grouped(csv, basins, land_regions, clr_map, save_dir):
+def plot_sigfrac_grouped(csv, basins, land_regions, clr_map, model_count, save_dir):
     """
-    Grouped bar plot: for each land region (grouped on x), show bars for each basin.
-    X axis: 3 groups (one per land), each with bars for basins.
-    Land name above each group, basin names on x-axis below each bar.
+    Plot significance fraction by land region and basin as a grouped bar chart.
     """
     df = _load_summary(csv)
     lands = [l for l in land_regions if l in df["land"].unique()]
@@ -1496,13 +1493,12 @@ def plot_sigfrac_grouped(csv, basins, land_regions, clr_map, save_dir):
     heights = []
     for land in lands:
         d = df[df["land"] == land].set_index("basin").reindex(basins)
-        agreement = d["sigfrac"].values
-        heights.extend(agreement)
+        sigfracs = d["sigfrac"].values
+        heights.extend(sigfracs)
 
-        agreement = [round(float(a), 2) for a in agreement]
-        for b, a in zip(basins, agreement):
-            print(f"{land} - {b}: agreement = {a}")
-
+        for b, sf in zip(basins, sigfracs):
+            print(f"{land} - {b}: sig fract = {round(float(sf), 2)}; {int(sf * model_count)} out of {model_count}")
+        print("\n")
     heights = np.array(heights)
 
     bar_colors = []
