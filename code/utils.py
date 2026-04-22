@@ -264,7 +264,7 @@ def compute_BN_abs(
         reg_clim_cmip6: Dict[Tuple[str, str], xr.Dataset],
         ds_reg_clim_ref: xr.Dataset,
         models_map: List[Dict[str, Any]],  
-        variables: Optional[List[str]] = None,
+        var: str,
         regions: Optional[List[str]] = None,
         eps: float = 1e-8
         ):
@@ -279,8 +279,8 @@ def compute_BN_abs(
         Dataset containing the reference regional climatology.
     models_map : List[Dict[str, Any]]
         List of dictionaries with model information, each containing 'Model' and 'Members' keys.
-    variables : Optional[List[str]], optional
-        List of variable names to compute |B_N| for. If None, all variables in ds_reg_clim_ref are used.
+    var: str
+        Variable name to compute |B_N| for.
     regions : Optional[List[str]], optional
         List of region names to compute |B_N| for. If None, all regions in ds_reg_clim_ref are used.
     eps : float, optional
@@ -298,31 +298,29 @@ def compute_BN_abs(
     ref_std_dict = defaultdict(lambda: defaultdict(float))  # region -> variable -> float
 
     region_list = regions if regions is not None else ds_reg_clim_ref["region"].values
-    var_list = variables if variables is not None else list(ds_reg_clim_ref.data_vars)
 
     for region in region_list:
-        for var in var_list:
-            ref_da = ds_reg_clim_ref[var].sel(region=region)
+        ref_da = ds_reg_clim_ref[var].sel(region=region)
 
-            # compute reference scalars once per (region, var)
-            mean_ref = ref_da.mean(dim="month", skipna=True).compute()
-            std_ref  = ref_da.std(dim="month", skipna=True).compute()
+        # compute reference scalars once per (region, var)
+        mean_ref = ref_da.mean(dim="month", skipna=True).compute()
+        std_ref  = ref_da.std(dim="month", skipna=True).compute()
 
-            ref_std_dict[region][var] = float(std_ref.item())
+        ref_std_dict[region][var] = float(std_ref.item())
 
-            # denom as a scalar DataArray (NaN if std too small)
-            denom = std_ref.where(std_ref > eps)
+        # denom as a scalar DataArray (NaN if std too small)
+        denom = std_ref.where(std_ref > eps)
 
-            for m_info in sorted_models_map:
-                model = m_info["model"]
-                member = m_info["member"]
+        for m_info in sorted_models_map:
+            model = m_info["model"]
+            member = m_info["member"]
 
-                mod_da = reg_clim_cmip6[(model, member)][var].sel(region=region)
-                mean_mod = mod_da.mean(dim="month", skipna=True)
+            mod_da = reg_clim_cmip6[(model, member)][var].sel(region=region)
+            mean_mod = mod_da.mean(dim="month", skipna=True)
 
-                abs_BN = np.abs(((mean_mod - mean_ref) / denom))
+            abs_BN = np.abs(((mean_mod - mean_ref) / denom))
 
-                bias_dict[region][var][model] = float(abs_BN.compute().item())
+            bias_dict[region][var][model] = float(abs_BN.compute().item())
 
     return bias_dict, ref_std_dict
 
@@ -333,7 +331,7 @@ def plot_annual_cycle(
     models_map: List[Dict[str, Any]],  
     ref_name: str,
     save_dir: str,
-    variables: Optional[List[str]] = None,
+    var: str,
     regions: Optional[str] = None,
 ):  
 
@@ -342,40 +340,39 @@ def plot_annual_cycle(
     model_clrs = get_model_colours(models)
 
     for region in regions if regions is not None else ds_reg_clim_ref.region.values:
-        for var in variables if variables is not None else ds_reg_clim_ref.data_vars:
-            fig, ax = plt.subplots(figsize=(12, 6)) 
-            ref_da = ds_reg_clim_ref[var].sel(region=region)
-            ax.plot(ref_da.month, ref_da, color="black", lw=2.5, label=ref_name)
-            handles = [Line2D([], [], color="black", markersize=3, alpha=1, linestyle='-', linewidth=5, label=ref_name)]
+        fig, ax = plt.subplots(figsize=(12, 6)) 
+        ref_da = ds_reg_clim_ref[var].sel(region=region)
+        ax.plot(ref_da.month, ref_da, color="black", lw=2.5, label=ref_name)
+        handles = [Line2D([], [], color="black", markersize=3, alpha=1, linestyle='-', linewidth=5, label=ref_name)]
 
-            for m_info in sorted_models_map:
-                model  = m_info["model"]
-                member = m_info["member"]
-                mod_da = reg_clim_cmip6[(model, member)][var].sel(region=region)
-                ax.plot(mod_da.month.values, mod_da.values, color=model_clrs[model], alpha=0.9, linewidth=1)
-                handle_mod = Line2D([], [], color=model_clrs[model], markersize=3, alpha=1, linestyle='-', linewidth=5, label=model)
-                handles.append(handle_mod)            
+        for m_info in sorted_models_map:
+            model  = m_info["model"]
+            member = m_info["member"]
+            mod_da = reg_clim_cmip6[(model, member)][var].sel(region=region)
+            ax.plot(mod_da.month.values, mod_da.values, color=model_clrs[model], alpha=0.9, linewidth=1)
+            handle_mod = Line2D([], [], color=model_clrs[model], markersize=3, alpha=1, linestyle='-', linewidth=5, label=model)
+            handles.append(handle_mod)            
 
-            ax.set_xticks(np.arange(1, 13))
-            ax.set_xticklabels(month_names, fontsize=11)
-            ax.set_ylabel(f"{var_map[var][0]} ({var_map[var][1]})", fontsize=10.5)
-            ax.set_ylim(0, 100)
-            ax.yaxis.set_major_locator(ticker.MultipleLocator(20))
-            ax.yaxis.set_minor_locator(ticker.MultipleLocator(10))
-            ax.tick_params(axis='y', labelsize=10)
-            ax.grid(True, linestyle='--', linewidth=0.5)
-            ax.grid(which='minor', axis='y', linestyle='--', linewidth=0.5)
-            ax.spines["right"].set_visible(True)
-            ax.spines["top"].set_visible(True)
-            ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.07, 1.04), frameon=False, fontsize=9)
-            fig.suptitle(f'{var}, {region.replace("_", " ")} (1991-2020)', fontsize=13, y=1)
-            fig.tight_layout()
+        ax.set_xticks(np.arange(1, 13))
+        ax.set_xticklabels(month_names, fontsize=11)
+        ax.set_ylabel(f"{var_map[var][0]} ({var_map[var][1]})", fontsize=10.5)
+        ax.set_ylim(0, 100)
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(20))
+        ax.yaxis.set_minor_locator(ticker.MultipleLocator(10))
+        ax.tick_params(axis='y', labelsize=10)
+        ax.grid(True, linestyle='--', linewidth=0.5)
+        ax.grid(which='minor', axis='y', linestyle='--', linewidth=0.5)
+        ax.spines["right"].set_visible(True)
+        ax.spines["top"].set_visible(True)
+        ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.07, 1.04), frameon=False, fontsize=9)
+        fig.suptitle(f'{var}, {region.replace("_", " ")} (1991-2020)', fontsize=13, y=1)
+        fig.tight_layout()
 
-            save_path = Path(save_dir).joinpath(ref_name, f"{region.replace(" ", "")}_{var}_annualcycle_{ref_name}.png")
-            save_path.parent.mkdir(parents=True, exist_ok=True)
-            fig.savefig(save_path, dpi=300, bbox_inches='tight')
-            plt.close(fig)
-            print(f"Annual cycle saved to {save_path}")
+        save_path = Path(save_dir).joinpath(f"{region.replace(" ", "")}_{var}_annualcycle_{ref_name.replace("/", "-")}.png")
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=300, bbox_inches='tight')
+        plt.close(fig)
+        print(f"Annual cycle saved to {save_path}")
 
 
 def plot_taylor_diagram(
@@ -402,7 +399,7 @@ def plot_taylor_diagram(
         reg_clim_cmip6=reg_clim_cmip6,
         ds_reg_clim_ref=ds_reg_clim_ref,
         models_map=models_map,
-        variables=variables,
+        var=var,
         regions=regions
     )
 
@@ -451,7 +448,7 @@ def plot_taylor_diagram(
         )
         plt.legend(loc="center left", bbox_to_anchor=(1.17, 0.5), fontsize=10) 
 
-        save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{region.replace(" ", "")}_{var}_taylor_{ref_name.replace("/", "-")}.png")
+        save_path = Path(save_dir).joinpath(f"{region.replace(" ", "")}_{var}_taylor_{ref_name.replace("/", "-")}.png")
         save_path.parent.mkdir(parents=True, exist_ok=True)
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.close()
@@ -551,7 +548,7 @@ def plot_annual_cycle_multipanel(
     # leave room on the right for the legend
     fig.subplots_adjust(left=0.05, right=0.86, wspace=0.28, hspace=0.50)
 
-    save_path = Path(save_dir).joinpath(ref_name.replace("/", "-"), f"{var}_annualcycle_multipanel_{ref_name.replace("/", "-")}.png")
+    save_path = Path(save_dir).joinpath(f"{var}_annualcycle_multipanel_{ref_name.replace("/", "-")}.png")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -596,7 +593,7 @@ def plot_taylor_multipanel(
         reg_clim_cmip6=reg_clim_cmip6,
         ds_reg_clim_ref=ds_reg_clim_ref,
         models_map=models_map,
-        variables=[var],
+        var=var,
         regions=regions,
     )
 
@@ -802,6 +799,7 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
 
     fig, ax = plt.subplots(figsize=(max(10, 1.5 * n_regions + 3), 7))
 
+    exceed_models = {}
     for xpos, region in zip(x_positions, regions):
         d = data[region][variable]               # dict: model -> value
         mod_names = list(d.keys())
@@ -838,6 +836,7 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
         if above_p2:    
             print(f"In basin '{region}', models above {p2_val}th percentile ({p2:.1f}): " +
                 ", ".join(f"{m} ({d[m]:.1f})" for m in above_p2))
+        exceed_models[region] = {p1_val: above_p1, p2_val: above_p2}
             
 
     # one shared x-axis for all regions
@@ -877,6 +876,8 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
     fig.savefig(save_path, dpi=300, bbox_inches="tight", pad_inches=0.10)
     plt.close(fig)
     print(f"\nDistribution plot saved to {save_path}")
+
+    return exceed_models
 
 
 ### I/O ###
