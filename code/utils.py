@@ -203,43 +203,34 @@ def make_clim(ds, start, end):
     
     return ds_clim
 
-
 def _adjust_colour_tone(color, factor=1.0):
-    """
-    Adjusts the tone (brightness) of a given colour.
-    
-    Parameters
-    ----------
-    color : str or tuple
-        A color string (e.g. '#1f77b4') or an RGB tuple.
-    factor : float
-        Factor to adjust tone; less than 1 darkens, greater than 1 lightens.
-    
-    Returns
-    -------
-    str
-        The adjusted color as a hex string.
-    """
+    """Adjust the tone (brightness) of a given colour by multiplying its RGB values by a factor."""
     rgb = np.array(to_rgb(color))
     adjusted_rgb = np.clip(rgb * factor, 0, 1)
     return to_hex(adjusted_rgb)
 
 
+def _colour_distance(c1, c2):
+    """Calculate the Euclidean distance between two colors in RGB space."""
+    rgb1 = np.array(to_rgb(c1))
+    rgb2 = np.array(to_rgb(c2))
+    return np.linalg.norm(rgb1 - rgb2)
+
+
 def get_model_colours(models):
-    """
-    Assigns a unique color to each model. If a model is not in color_dict, assigns a random color based on its prefix.
-    """
-    prefix_counts = {}      
+    """Assign a unique color to each model. If a model is not in color_dict, assign a random color based on its prefix."""
+    prefix_counts = {}
     model_colors = {}
 
     for model in models:
-        prefix = model.split("-", 1)[0].upper()  # 'IPSL', 'EC', 'CMCC' etc.
+        prefix = model.split("-", 1)[0].upper()
 
         base_color = None
         for k, v in color_dict.items():
             if k.split("-", 1)[0] == prefix:
                 base_color = v
                 break
+
         if base_color is None:
             base_color = to_hex(np.random.rand(3))
             color_dict[prefix] = base_color
@@ -248,11 +239,15 @@ def get_model_colours(models):
         idx = prefix_counts.get(prefix, 0)
         prefix_counts[prefix] = idx + 1
 
-        factor = max(0, 1 - 0.2 * idx)
+        factor = max(0.2, 1 - 0.2 * idx)
         adjusted = _adjust_colour_tone(base_color, factor=factor)
 
-        while adjusted in model_colors.values():
+        min_dist = 0.15
+        while any(_colour_distance(adjusted, existing) < min_dist
+                  for existing in model_colors.values()):
             factor *= 0.9
+            if factor < 0.2:
+                break
             adjusted = _adjust_colour_tone(base_color, factor=factor)
 
         model_colors[model] = adjusted
@@ -446,7 +441,6 @@ def plot_taylor_diagram(
             plot_kw=plot_kw,
             legend_kw=None
         )
-        plt.legend(loc="center left", bbox_to_anchor=(1.17, 0.5), fontsize=10) 
 
         save_path = Path(save_dir).joinpath(f"{region.replace(" ", "")}_{var}_taylor_{ref_name.replace("/", "-")}.png")
         save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -821,6 +815,7 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
         # add a dotted line for the median
         median_val = np.median(vals)
         ax.plot([xpos - box_width / 2, xpos + box_width / 2], [median_val, median_val], color="dimgrey", linestyle='--', linewidth=1.3, zorder=2)
+        print(f"In basin '{region}', median E_N is {median_val:.2f}.")
 
         xj = np.full(len(vals), xpos)
         ax.scatter(xj, vals, s=30,
@@ -837,7 +832,7 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
             print(f"In basin '{region}', models above {p2_val}th percentile ({p2:.1f}): " +
                 ", ".join(f"{m} ({d[m]:.1f})" for m in above_p2))
         exceed_models[region] = {p1_val: above_p1, p2_val: above_p2}
-            
+        print("\n")
 
     # one shared x-axis for all regions
     ax.set_xlim(0.5, n_regions + 0.5)
@@ -2032,9 +2027,12 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
 
                 for label, vals in zip(filters, box_data):
                     med = np.median(vals)
-                    lo = np.percentile(vals, box_range[0])
-                    hi = np.percentile(vals, box_range[1])
-                    print(f"{season} | {region} - {label} likely range and median: {med:.1f} ({lo:.1f} - {hi:.1f}) °C")
+                    box_lo = np.percentile(vals, box_range[0])
+                    box_hi = np.percentile(vals, box_range[1])
+                    whis_lo = np.percentile(vals, whisker_range[0])
+                    whis_hi = np.percentile(vals, whisker_range[1])
+                    print(f"{season} | {region} - {label} median: {med:.1f} (likely: {box_lo:.1f} - {box_hi:.1f}; very likely: {whis_lo:.1f} - {whis_hi:.1f}) °C")
+                print("\n")
 
                 panel_idx = r * len(regions) + c
                 ax.text(
@@ -2108,9 +2106,12 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
 
             for label, vals in zip(filters, box_data):
                 med = np.median(vals)
-                lo = np.percentile(vals, box_range[0])
-                hi = np.percentile(vals, box_range[1])
-                print(f"{region} - {label} likely range and median: {med:.1f} ({lo:.1f} - {hi:.1f}) °C")
+                box_lo = np.percentile(vals, box_range[0])
+                box_hi = np.percentile(vals, box_range[1])
+                whis_lo = np.percentile(vals, whisker_range[0])
+                whis_hi = np.percentile(vals, whisker_range[1])
+                print(f"{temp_group} | {region} - {label} median: {med:.1f} (likely: {box_lo:.1f} - {box_hi:.1f}; very likely: {whis_lo:.1f} - {whis_hi:.1f}) °C")
+            print("\n")
 
             ax.text(
                 -0.05, 1.09, ["a)", "b)", "c)"][i],
@@ -2125,7 +2126,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
             if i == 0:
                 ax.set_ylabel("Δ tas-land (°C)", fontsize=14)
 
-            ymin, ymax = ylim_map["annual"]
+            ymin, ymax = ylim_map[temp_group]
             ax.set_ylim(ymin, ymax)
             ax.set_yticks(np.arange(ymin, ymax + 0.1, 1))
             ax.tick_params(axis="y", labelsize=11)
@@ -2135,7 +2136,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
                 spine.set_visible(True)
 
         plt.suptitle(
-            "Projected range of annual tas-land change in 2071-2100 under SSP3-7.0",
+            f"Projected range of {temp_group} tas-land change in 2071-2100 under SSP3-7.0",
             fontsize=13, y=1.03,
         )
         plt.tight_layout()
