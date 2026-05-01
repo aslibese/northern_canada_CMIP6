@@ -1001,10 +1001,10 @@ def inv_fisher_z(z):
     return np.tanh(z)
 
 
-def multimodel_r_by_fisher(r_vals, neff_vals, quantiles=(2.5, 97.5)):
+def _multimodel_r_by_fisher(r_vals, neff_vals):
     """
     Combine all model correlations at a single (basin, land, lag); shape of r_vals and neff_vals: (n_model,)
-    Output is combined r_mm, r_lo_mm, r_hi_mm (95% CI) for that (basin, land, lag).
+    Output is combined r_mm for that (basin, land, lag).
     """
     r_vals = np.asarray(r_vals, dtype=float)
     neff_vals = np.asarray(neff_vals, dtype=float)
@@ -1032,16 +1032,10 @@ def multimodel_r_by_fisher(r_vals, neff_vals, quantiles=(2.5, 97.5)):
     # standard error in z space
     se_z = np.sqrt(1.0 / np.nansum(weights))
 
-    # 95% confidence interval in z space
-    z_lo = z_bar + stats.norm.ppf(quantiles[0] / 100) * se_z
-    z_hi = z_bar + stats.norm.ppf(quantiles[1] / 100) * se_z
-
     # back-transform to r space per lag
     r_mm = inv_fisher_z(z_bar)
-    r_lo_mm = inv_fisher_z(z_lo)
-    r_hi_mm = inv_fisher_z(z_hi)
 
-    return r_mm, r_lo_mm, r_hi_mm
+    return r_mm
 
 
 ### CORRELATION ANALYSIS ###
@@ -1106,46 +1100,37 @@ def per_model_lagcorr(siconc_an, tas_an, maxlag):
     return corr_da, pval_da, neff_da
 
 
-def _fisher_combine_over_models(r_stack, neff_stack, lags, quantiles=(2.5, 97.5)):
+def _fisher_combine_over_models(r_stack, neff_stack, lags):
     """
     Combine per-model correlations over models using Fisher-z method, for all (basin, land, lag).
     """
     comb_r = []
-    comb_r_lo = []
-    comb_r_hi = []
     for L in lags:
         rL = r_stack.sel(lag=L)         # (model, basin, land)
         neffL = neff_stack.sel(lag=L)   # (model, basin, land)
 
         def _combine(r_vals, neff_vals):
             # r_vals, neff_vals: (n_model,)
-            r_mm, r_lo_mm, r_hi_mm = multimodel_r_by_fisher(r_vals, neff_vals, quantiles)
-            return np.array([r_mm, r_lo_mm, r_hi_mm])
+            r_mm = _multimodel_r_by_fisher(r_vals, neff_vals)
+            return np.array([r_mm])
         
         # apply _combine function over non-core dims which are (basin, land)
         out = xr.apply_ufunc(
             _combine,
             rL, neffL,
             input_core_dims=[["model"], ["model"]], 
-            output_core_dims=[["stat"]],  # stat: (r_mm, r_lo_mm, r_hi_mm) 
+            output_core_dims=[["stat"]],  # stat: (r_mm) 
             vectorize=True,
             dask="parallelized",
             output_dtypes=[float],
         ) # out is (stat, basin, land)
         
         r_mm = out.isel(stat=0)
-        r_lo_mm = out.isel(stat=1)
-        r_hi_mm = out.isel(stat=2)
-
         comb_r.append(r_mm)       # list of (basin, land) DataArrays per lag
-        comb_r_lo.append(r_lo_mm)
-        comb_r_hi.append(r_hi_mm)
     
     r_comb_all = xr.concat(comb_r, dim="lag").assign_coords(lag=lags)
-    r_lo_comb_all = xr.concat(comb_r_lo, dim="lag").assign_coords(lag=lags)
-    r_hi_comb_all = xr.concat(comb_r_hi, dim="lag").assign_coords(lag=lags)
 
-    return r_comb_all, r_lo_comb_all, r_hi_comb_all
+    return r_comb_all
 
 
 def _choose_consensus_lag(r_comb_all_lags, primary_maxlag=6, auto_extend_if_boundary=True, extended_maxlag=12):
@@ -1198,9 +1183,10 @@ def _choose_consensus_lag(r_comb_all_lags, primary_maxlag=6, auto_extend_if_boun
     return Lstar
 
 
-def aggregate_across_models(rs_list, ps_list, neff_list, primary_maxlag, auto_extend_if_boundary, extended_maxlag, p_threshold=0.05):
+def aggregate_across_models(rs_list, ps_list, neff_list, primary_maxlag, auto_extend_if_boundary, extended_maxlag, range=[17, 83], p_threshold=0.05):
     """
     Aggregate per-model correlation results across models using Fisher-z method, choose consensus lag L*, and compute significance fraction.
+    Also compute the inter-model range (lo, hi) of r at L* for each (basin, land) pair. Default is 66% inter-model range (17th to 83rd percentile).
     """
     basins = rs_list[0].basin.values
     lands  = rs_list[0].land.values
@@ -1210,7 +1196,7 @@ def aggregate_across_models(rs_list, ps_list, neff_list, primary_maxlag, auto_ex
     p_stack = xr.concat(ps_list, dim="model").assign_coords(model=np.arange(len(ps_list)))
     neff_stack = xr.concat(neff_list, dim="model").assign_coords(model=np.arange(len(neff_list)))
 
-    r_comb_all, r_lo_comb_all, r_hi_comb_all = _fisher_combine_over_models(r_stack, neff_stack, lags, quantiles=(2.5, 97.5)) # (basin, land, lag)
+    r_comb_all = _fisher_combine_over_models(r_stack, neff_stack, lags) # (basin, land, lag)
     
     # choose consensus lag Lstar per (basin, land) and get r_star and CI at that lag
     Lstar = _choose_consensus_lag(r_comb_all, primary_maxlag=primary_maxlag, auto_extend_if_boundary=auto_extend_if_boundary, extended_maxlag=extended_maxlag) # (basin, land)
@@ -1232,7 +1218,7 @@ def aggregate_across_models(rs_list, ps_list, neff_list, primary_maxlag, auto_ex
             # compute 66% inter-model range for r_models at Lstar
             mask = np.isfinite(r_models)
             if mask.any():
-                lo, hi = np.nanpercentile(r_models[mask], [17, 83])  # 66% inter-model range
+                lo, hi = np.nanpercentile(r_models[mask], [range[0], range[1]])
                 r_lo.loc[dict(basin=b, land=land)] = lo
                 r_hi.loc[dict(basin=b, land=land)] = hi
 
@@ -1256,8 +1242,8 @@ def aggregate_across_models(rs_list, ps_list, neff_list, primary_maxlag, auto_ex
         lag_star=Lstar,
         r_star=r_star,
         sigfrac=sigfrac,
-        r_ci_low=r_lo,
-        r_ci_high=r_hi
+        r_low=r_lo,
+        r_high=r_hi
     )
 
 
@@ -1308,9 +1294,9 @@ def _order_basins(df_for_land, basins):
     return order
 
 
-def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
+def plot_rstar_grouped(csv, basins, land_regions, save_dir):
     """
-    One-row multi-panel plot of r* with 95% CI by basin,
+    One-row multi-panel plot of r* with the %66 intermodel range as error bars, with
     one column per land region, annotated with lag*.
     """
     df = _load_summary(csv)
@@ -1319,8 +1305,8 @@ def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
     n_lands = len(lands)
 
     # Global y-limits (same for all panels)
-    global_ymin = np.nanmin(df["r_ci_low"])
-    global_ymax = np.nanmax(df["r_ci_high"])
+    global_ymin = np.nanmin(df["r_low"])
+    global_ymax = np.nanmax(df["r_high"])
     pad = 0.02 * (global_ymax - global_ymin)
     global_ymin -= pad
     global_ymax += pad
@@ -1347,8 +1333,8 @@ def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
         d = d.sort_values("basin")
 
         y = d["r_star"].values
-        yerr = np.vstack([y - d["r_ci_low"].values,
-                          d["r_ci_high"].values - y])
+        yerr = np.vstack([y - d["r_low"].values,
+                          d["r_high"].values - y])
         x_pos = np.arange(len(d))
 
         ax.errorbar(x_pos, y, yerr=yerr, fmt="o", color="tab:blue", capsize=4)
@@ -1389,9 +1375,9 @@ def plot_rstar_ci_grouped(csv, basins, land_regions, save_dir):
         wspace=0.15  # smaller = less space between subplots
     )
 
-    path = Path(f"{save_dir}/rstar_ci_by_land.png")
+    path = Path(f"{save_dir}/rstar_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(path, dpi=150)
+    plt.savefig(path, dpi=300)
     print(f"Saved {path}")
     plt.show()
 
@@ -1459,7 +1445,7 @@ def plot_weights_grouped(csv, basins, land_regions, clr_map, save_dir):
 
     path = Path(f"{save_dir}/weights_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=300)
     print(f"Saved {path}")
     plt.show()
 
@@ -1531,7 +1517,7 @@ def plot_sigfrac_grouped(csv, basins, land_regions, clr_map, model_count, save_d
 
     path = Path(f"{save_dir}/sigfrac_by_land.png")
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=300)
     print(f"Saved {path}")
     plt.show()
 

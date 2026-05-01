@@ -112,6 +112,7 @@ analysis:
     extended_maxlag: 12             # used only if best lag sits on ±PRIMARY_MAXLAG
     auto_extend_if_boundary: true
     detrend: true
+    intmodel_range: [17, 83]                # percentiles for likely range (66% interval) of r across models at L*
     p_threshold: 0.05
   performance:
     variable: "siconc"              # variable to evaluate model performance on
