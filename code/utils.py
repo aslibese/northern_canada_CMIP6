@@ -360,7 +360,7 @@ def plot_annual_cycle(
         ax.spines["right"].set_visible(True)
         ax.spines["top"].set_visible(True)
         ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.07, 1.04), frameon=False, fontsize=9)
-        fig.suptitle(f'{var}, {region.replace("_", " ")} (1991-2020)', fontsize=13, y=1)
+        fig.suptitle(f'{region.replace("_", " ")} (1991-2020)', fontsize=13, y=0.98, fontweight='bold')
         fig.tight_layout()
 
         save_path = Path(save_dir).joinpath(f"{region.replace(" ", "")}_{var}_annualcycle_{ref_name.replace("/", "-")}.png")
