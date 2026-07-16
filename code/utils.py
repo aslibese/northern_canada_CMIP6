@@ -1615,7 +1615,7 @@ def build_model_tables(
         (0.66, 0.90)  -> both
         (0.66,)       -> only 66
         (0.90,)       -> only 90
-        ()            -> no exceedance metrics, Mean E′N only
+        ()            -> no exceedance metrics, Mean EN only
     """
 
     def qname(q):
@@ -1667,7 +1667,7 @@ def build_model_tables(
 
             e = dm["EN"].to_numpy(dtype=float)
 
-            row = {"GCM": gcm, "Mean E′N": np.sum(w * e)}
+            row = {"GCM": gcm, "Mean EN": np.sum(w * e)}
 
             for q in q_levels:
                 qcol = f"q{qname(q)}"
@@ -1680,7 +1680,7 @@ def build_model_tables(
 
         out = pd.DataFrame(rows)
 
-        sort_cols = ["Mean E′N"] + [f"siconc-{qname(q)}" for q in sorted(q_levels, reverse=True)]
+        sort_cols = ["Mean EN"] + [f"siconc-{qname(q)}" for q in sorted(q_levels, reverse=True)]
         if sort_cols:
             out = out.sort_values(by=sort_cols, ascending=[False] * len(sort_cols)).reset_index(drop=True)
 
@@ -1764,7 +1764,7 @@ def plot_weighted_rmse(
     # Build dynamic column titles
     col_titles_map = {
         "GCM": r"$\mathbf{GCM}$",
-        "Mean E′N": r"$\mathbf{\overline{E'_{\!N}}_{\!w}}$",
+        "Mean EN": r"$\mathbf{\overline{E'_{\!N}}_{\!w}}$",
         "TCR": r"$\mathbf{TCR}$",
     }
     for q in q_levels:
