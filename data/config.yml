@@ -121,7 +121,7 @@ analysis:
   filtering:
     tcr_range: [1.4, 2.2]           # TCR likely range from IPCC AR6 (1.4-2.2°C)
     alpha: 2                        # factor to multiply the ensemble mean with
-    metrics: ["Mean E′N", "siconc-66", "siconc-90"] 
+    metrics: ["Mean EN", "siconc-66", "siconc-90"] 
     floor_quantile: 0.25            # minimum floor defined as the lower quartile of the basin-specific 66th/90th-percentile thresholds
 
 regions:
