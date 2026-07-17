@@ -1764,7 +1764,7 @@ def plot_weighted_rmse(
     # Build dynamic column titles
     col_titles_map = {
         "GCM": r"$\mathbf{GCM}$",
-        "Mean EN": r"$\mathbf{\overline{E'_{\!N}}_{\!w}}$",
+        "Mean EN": r"$\mathbf{\overline{E_{\!N}}_{\!w}}$",
         "TCR": r"$\mathbf{TCR}$",
     }
     for q in q_levels:
