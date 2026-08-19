@@ -615,11 +615,11 @@ def plot_taylor_multipanel(
         tf1 = gf.DictFormatter(dict(zip(tlocs, map(str, rlocs))))
 
         step_map = {
-            "Central Arctic Ocean": 0.5,
-            "Beaufort Sea": 0.2,
-            "Canadian Arctic Archipelago": 0.2,
+            "Central Arctic Ocean": 1.0,          
+            "Beaufort Sea": 0.4,                 
+            "Canadian Arctic Archipelago": 0.4,  
             "Baffin Bay": 0.2,
-            "Davis Strait": 0.3,
+            "Davis Strait": 0.4,
             "Labrador Sea": 0.5,
             "Hudson Bay System": 0.2,
         }
@@ -1674,7 +1674,7 @@ def build_model_tables(
                 scol = f"siconc-{qname(q)}"
                 thresh = dm[qcol].to_numpy(dtype=float)
                 floor = floors.get(qcol, -np.inf)
-                row[scol] = np.sum(w * ((e >= thresh) & (e >= floor)))
+                row[scol] = np.sum(w * ((e > thresh) & (e > floor)))
 
             rows.append(row)
 
