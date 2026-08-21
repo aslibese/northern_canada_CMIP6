@@ -20,13 +20,13 @@ The resulting output is a NetCDF file for each model and reference product, with
 ## 2. Multi-model lagged correlation analysis to quantify basin-land coupling
 Run `code/correlation.ipynb`
 
-## 3. Model performance metrics
+## 3. Evaluation of sea ice model performance
 Run `code/performance.ipynb`
 
 ## 4. Performance-based filtering
 Run `code/filtering.ipynb`
 
-## 5. Evaluation of the performance-filtered subsets
+## 5. Comparison of projected warming across model subsets
 Run `code/future_warming.ipynb`
 
 ## Citation
