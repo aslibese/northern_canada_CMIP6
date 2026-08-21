@@ -1,7 +1,7 @@
 # A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada
 This repository contains the Jupyter notebooks used to compute the metrics and generate the figures presented in Bese et al. (2026) manuscript "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada".
 
-The workflow is configured through `data/config.yml`. The data/ directory also includes:
+The workflow is configured through `data/config.yml`. The `data/` directory also includes:
 - Shapefiles for basin and land region definitions
 - Transient Climate Response (TCR) values for CMIP6 models (from the Supplementary Information of Hausfather et al., 2022)
 
