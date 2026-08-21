@@ -1,5 +1,5 @@
 # A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada
-This repository contains the Jupyter notebooks used to compute the metrics and generate the figures presented in Bese et al. (2026) manuscript "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada".
+This repository contains the Jupyter notebooks used to compute the metrics and generate the figures presented in the manuscript "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada" by Bese, Leduc, and Logan.
 
 The workflow is configured through `data/config.yml`. The `data/` directory also includes:
 - Shapefiles for basin and land region definitions
@@ -14,8 +14,8 @@ Postprocessing consists of:
 - Computing spatial averages over predefined basins and land regions
 
 The resulting output is a NetCDF file for each model and reference product, with:
-- Dimensions: (region, time)
-- Variables: siconc, tas_land, tas_ocean
+- Dimensions: `region`, `time`
+- Variables: `siconc`, `tas_land`, `tas_ocean`
 
 ## 2. Multi-model lagged correlation analysis to quantify basin-land coupling
 Run `code/correlation.ipynb`
@@ -28,3 +28,6 @@ Run `code/filtering.ipynb`
 
 ## 5. Evaluation of the performance-filtered subsets
 Run `code/future_warming.ipynb`
+
+## Citation
+If you use this code, please cite the associated article. The archived version of this repository is available on Zenodo at https://doi.org/10.5281/zenodo.22047212. 
