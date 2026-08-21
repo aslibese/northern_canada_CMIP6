@@ -30,4 +30,8 @@ Run `code/filtering.ipynb`
 Run `code/future_warming.ipynb`
 
 ## Citation
-If you use this code, please cite the associated article. The archived version of this repository is available on Zenodo at https://doi.org/10.5281/zenodo.22047212. 
+If you use this code, please cite this software release:
+
+Bese, A., Leduc, M., & Logan, T. (2026). *Analysis code for "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada"* (Version 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.22047212
+
+Once the associated article is published, citation information will be updated accordingly.
