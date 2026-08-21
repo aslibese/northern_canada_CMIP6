@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite this software release."
+
+title: 'Analysis code for "A Process-Based Evaluation and Filtering of CMIP6 Models for Northern Canada"'
+
+date-released: 2026-08-21
+
+type: software
+
+authors:
+  - family-names: Bese
+    given-names: Asli
+    orcid: "https://orcid.org/0009-0004-3125-4983"
+    affiliation: Ouranos Inc.
+
+  - family-names: Leduc
+    given-names: Martin
+    orcid: "https://orcid.org/0000-0002-1596-3788"
+    affiliation: Ouranos Inc.
+
+  - family-names: Logan
+    given-names: Travis
+    orcid: "https://orcid.org/0000-0002-2212-9580"
+    affiliation: Ouranos Inc.
+
+version: 1.0.0
+
+doi: "10.5281/zenodo.22047212"
+
+license: Apache-2.0
+
+repository-code: "https://github.com/aslibese/northern_canada_CMIP6"
+
+abstract: >
+  Jupyter notebooks and supporting files used for the analysis presented
+  in the manuscript "A Process-Based Evaluation and Filtering of CMIP6
+  Models for Northern Canada". The workflow includes multi-model lagged correlation analysis
+  to quantify basin-land coupling, evaluation of sea ice
+  performance, performance-based filtering, and
+  comparison of projected warming across model subsets.
+
+keywords:
+ - CMIP6
+ - Inuit Nunangat 
+ - northern Canada 
+ - Arctic 
+ - transient climate response 
+ - sea ice 
+ - regional climate projections
+ - climate model evaluation
+ - climate model filtering
