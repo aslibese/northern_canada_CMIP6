@@ -127,12 +127,12 @@ analysis:
 regions:
   basins:
     - "Central Arctic Ocean"
-    - "Beaufort Sea"
     - "Canadian Arctic Archipelago"
+    - "Beaufort Sea"
     - "Baffin Bay"
+    - "Hudson Bay System"
     - "Davis Strait"
     - "Labrador Sea"
-    - "Hudson Bay System"
   land_regions:
     - "Inuvialuit"
     - "Nunavut"
@@ -149,13 +149,13 @@ paths:
 
 plotting:
   colour_map:
-    "Central Arctic Ocean": "midnightblue"
-    "Beaufort Sea": "royalblue"
-    "Canadian Arctic Archipelago": "deepskyblue"
-    "Baffin Bay": "turquoise"
-    "Davis Strait": "cadetblue"
-    "Labrador Sea": "slateblue"
-    "Hudson Bay System": "steelblue"
+    "Central Arctic Ocean": "#332288"
+    "Canadian Arctic Archipelago": "#88CCEE"
+    "Beaufort Sea": "#4477AA"
+    "Baffin Bay": "#44AA99"
+    "Hudson Bay System": "#999933"
+    "Davis Strait": "#117733"
+    "Labrador Sea": "#AA4499"
   filter_clr_map:
     "Unfiltered": "darkgoldenrod"
     "Performance filtered": "teal"
