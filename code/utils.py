@@ -51,13 +51,21 @@ var_map = {
 
 month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-color_dict = fg.utils.categorical_colors()
-color_dict = {k.upper(): v for k, v in color_dict.items()}
-
-
 """
 Functions
 """
+
+def _to_mpl_colour(c):
+    """Return a hex colour; accepts names/hex, or RGB tuples in 0–1 or 0–255."""
+    if isinstance(c, str):
+        return to_hex(c)
+    rgb = np.asarray(c, dtype=float)[:3]
+    if rgb.max() > 1:
+        rgb = rgb / 255
+    return to_hex(rgb)
+
+color_dict = {k.upper(): _to_mpl_colour(v) for k, v in fg.utils.categorical_colors().items()}
+
 def _drop_bounds(ds: xr.Dataset) -> xr.Dataset:
     """
     Drop bounds variables from the dataset.
@@ -843,7 +851,10 @@ def plot_distributions(data, ref_name, basins, save_dir, p1_val=66, p2_val=90, y
     labels = []
     for r in regions:
         words = r.replace("_", " ").split()
-        labels.append(words[0] if len(words) == 1 else f"{words[0]}\n{' '.join(words[1:])}")
+        if "archipelago" in r.lower():
+            labels.append("\n".join(words))          
+        else:
+            labels.append(words[0] if len(words) == 1 else f"{words[0]}\n{' '.join(words[1:])}")
     ax.set_xticklabels(labels, fontsize=12)
     ax.set_ylabel(ylabel, fontsize=16) 
 
@@ -1546,7 +1557,7 @@ def plot_r_vs_lag(csv, r_by_lag_nc, basin, land, save_dir):
     plt.figure(figsize=(7.5, 4.0))
     plt.plot(lags, vals, color="tab:blue")
     plt.axhline(0, linestyle="--")
-    plt.xlabel("Lag (months)  [positive = siconc leads tas-land]", fontsize=10)
+    plt.xlabel("Lag (months)  [positive = SIC leads LSAT]", fontsize=10)
     plt.ylabel("Combined r by lag", fontsize=10)
     title = f"r vs lag: {basin} → {land}"
     if lag_star is not None and r_star is not None:
@@ -2044,7 +2055,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
                         ha="center", va="center",
                         fontsize=16, fontweight="bold"
                     )
-                    ax.set_ylabel("Δ tas-land (°C)", fontsize=14, labelpad=10)
+                    ax.set_ylabel("Δ LSAT (°C)", fontsize=14, labelpad=10)
                     ax.tick_params(axis="y", labelsize=11)
                 else:
                     ax.tick_params(axis="y", labelleft=False)
@@ -2110,7 +2121,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
             ax.set_title(region, fontsize=16, pad=20)
 
             if i == 0:
-                ax.set_ylabel("Δ tas-land (°C)", fontsize=14)
+                ax.set_ylabel("Δ LSAT (°C)", fontsize=14)
 
             ymin, ymax = ylim_map[temp_group]
             ax.set_ylim(ymin, ymax)
@@ -2122,7 +2133,7 @@ def boxplot_warming_ranges(data_dict, ref_name, temp_group, ylim_map, box_range,
                 spine.set_visible(True)
 
         plt.suptitle(
-            f"Projected range of {temp_group} tas-land change in 2071-2100 under SSP3-7.0",
+            f"Projected range of {temp_group} LSAT change in 2071-2100 under SSP3-7.0",
             fontsize=13, y=1.03,
         )
         plt.tight_layout()
